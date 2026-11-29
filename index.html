@@ -266,13 +266,6 @@ pintrk('page');
     letter-spacing: 0.1em; text-transform: uppercase; transition: background 0.2s; border: none;
   }
   .btn-buy:hover { background: var(--brown-mid); color: var(--white); }
-  .link-photos {
-    text-align: center; font-size: 0.73rem; color: var(--brown-light);
-    letter-spacing: 0.04em; transition: color 0.2s; padding: 2px 0;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-  }
-  .link-photos:hover { color: var(--clay); }
-  .link-photos::after { content: '→'; font-size: 0.78rem; }
 
   /* REVIEWS */
   .reviews-section { background: var(--brown); padding: 72px 40px; margin-top: 56px; }
@@ -697,7 +690,6 @@ pintrk('page');
         <p class="product-title">${title}</p>
         <p class="product-shipping">🚚 Free US shipping · Ships from the US</p>
         <div class="product-actions">
-          <a href="${etsy}" target="_blank" class="link-photos">See all photos on Etsy</a>
         </div>
       </div>`;
     grid.appendChild(card);
@@ -732,7 +724,6 @@ pintrk('page');
         <p class="product-shipping">🚚 Free US shipping · Ships from the US</p>
         <div class="product-actions">
           ${first && first.buy ? `<a href="${first.buy}" target="_blank" class="btn-buy">Buy now — ${first.buyLabel || first.label}</a>` : ''}
-          <a href="${etsy}" target="_blank" class="link-photos">See all photos on Etsy</a>
         </div>
       </div>`;
     grid.appendChild(card);
