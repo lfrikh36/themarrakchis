@@ -260,12 +260,6 @@ pintrk('page');
   .product-shipping { font-size: 0.72rem; color: var(--text-muted); }
 
   .product-actions { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
-  .btn-etsy {
-    display: block; text-align: center; background: var(--clay); color: var(--white);
-    padding: 11px 20px; border-radius: 2px; font-size: 0.75rem; font-weight: 600;
-    letter-spacing: 0.1em; text-transform: uppercase; transition: background 0.2s; border: none;
-  }
-  .btn-etsy:hover { background: var(--clay-light); color: var(--white); }
   .btn-buy {
     display: block; text-align: center; background: var(--brown); color: var(--white);
     padding: 11px 20px; border-radius: 2px; font-size: 0.75rem; font-weight: 600;
@@ -703,7 +697,6 @@ pintrk('page');
         <p class="product-title">${title}</p>
         <p class="product-shipping">🚚 Free US shipping · Ships from the US</p>
         <div class="product-actions">
-          <a href="${etsy}" target="_blank" class="btn-etsy">Shop on Etsy</a>
           <a href="${etsy}" target="_blank" class="link-photos">See all photos on Etsy</a>
         </div>
       </div>`;
@@ -739,7 +732,6 @@ pintrk('page');
         <p class="product-shipping">🚚 Free US shipping · Ships from the US</p>
         <div class="product-actions">
           ${first && first.buy ? `<a href="${first.buy}" target="_blank" class="btn-buy">Buy now — ${first.buyLabel || first.label}</a>` : ''}
-          <a href="${etsy}" target="_blank" class="btn-etsy">Shop on Etsy</a>
           <a href="${etsy}" target="_blank" class="link-photos">See all photos on Etsy</a>
         </div>
       </div>`;
