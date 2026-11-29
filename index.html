@@ -702,6 +702,7 @@ pintrk('page');
     const first = variants[0];
     const listingId = (etsy.match(/listing\/(\d+)/) || [])[1];
     const gallery = (listingId && GALLERIES[listingId]) || [];
+    const isPhotoCard = variants.every(v => /^p\d$/.test(v.key));
     const swatchesHTML = variants.map((v, i) =>
       `<button class="swatch ${i === 0 ? 'active' : ''}" style="background:${v.color};" title="${v.label}" data-key="${v.key}" data-cardid="${id}"></button>`
     ).join('');
@@ -715,8 +716,8 @@ pintrk('page');
       </div>
       ${gallery.length ? `<div class="gallery-thumbs">${gallery.map((g, i) => `<img src="${g.src}" alt="${title} — photo ${i + 1}" loading="lazy"${g.key ? ` data-key="${g.key}"` : ''}>`).join('')}</div>` : ''}
       <div class="swatch-row">
-        <span class="swatch-label">Color:</span>
-        <div class="swatch-dots">${swatchesHTML}</div>
+        ${isPhotoCard ? '' : `<span class="swatch-label">Color:</span>
+        <div class="swatch-dots">${swatchesHTML}</div>`}
         <span class="swatch-color-name variant-label">${first ? first.label : ''}</span>
       </div>
       <div class="product-info">
