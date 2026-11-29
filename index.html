@@ -728,7 +728,7 @@ pintrk('page');
       <div class="product-photo">
         ${first && first.photo ? `<img src="${first.photo}" alt="${first.label}" class="main-variant-img" loading="lazy">` : `<div class="photo-placeholder">${PLACEHOLDER_SVG}<p>Photo coming soon</p></div>`}
       </div>
-      ${gallery.length ? `<div class="gallery-thumbs">${gallery.map((g, i) => `<img src="${g}" alt="${title} — photo ${i + 1}" loading="lazy">`).join('')}</div>` : ''}
+      ${gallery.length ? `<div class="gallery-thumbs">${gallery.map((g, i) => `<img src="${g.src}" alt="${title} — photo ${i + 1}" loading="lazy"${g.key ? ` data-key="${g.key}"` : ''}>`).join('')}</div>` : ''}
       <div class="swatch-row">
         <span class="swatch-label">Color:</span>
         <div class="swatch-dots">${swatchesHTML}</div>
@@ -746,6 +746,19 @@ pintrk('page');
     grid.appendChild(card);
   }
 
+// Switch a card to one of its variants (swatch, color name, Buy button,
+  // and main photo). photoSrc overrides the variant's own photo — used
+  // when the switch comes from a gallery thumbnail.
+  function selectVariant(card, variants, v, photoSrc) {
+    card.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.key === v.key));
+    const img = card.querySelector('.main-variant-img');
+    if (img) { const src = photoSrc || v.photo; img.style.opacity = '0'; setTimeout(() => { img.src = src; img.style.opacity = '1'; }, 180); }
+    const label = card.querySelector('.variant-label');
+    if (label) label.textContent = v.label;
+    const buyBtn = card.querySelector('.btn-buy');
+    if (buyBtn && v.buy) { buyBtn.href = v.buy; buyBtn.textContent = 'Buy now — ' + (v.buyLabel || v.label); }
+  }
+
   // Delegated swatch clicks
   document.addEventListener('click', e => {
     const btn = e.target.closest('.swatch');
@@ -755,18 +768,13 @@ pintrk('page');
     const variants = JSON.parse(card.dataset.variants);
     const v = variants.find(x => x.key === btn.dataset.key);
     if (!v) return;
-    card.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-    btn.classList.add('active');
     card.querySelectorAll('.gallery-thumbs img').forEach(t => t.classList.remove('active'));
-    const img = card.querySelector('.main-variant-img');
-    if (img && v.photo) { img.style.opacity = '0'; setTimeout(() => { img.src = v.photo; img.style.opacity = '1'; }, 180); }
-    const label = card.querySelector('.variant-label');
-    if (label) label.textContent = v.label;
-    const buyBtn = card.querySelector('.btn-buy');
-    if (buyBtn && v.buy) { buyBtn.href = v.buy; buyBtn.textContent = 'Buy now — ' + (v.buyLabel || v.label); }
+    selectVariant(card, variants, v);
   });
 
-// Delegated gallery thumbnail clicks — swap the card's main photo
+  // Delegated gallery thumbnail clicks — swap the main photo, and switch
+  // the color swatch + Buy button too when the photo shows a specific color.
+  // Photos with no clear color only swap the photo.
   document.addEventListener('click', e => {
     const thumb = e.target.closest('.gallery-thumbs img');
     if (!thumb) return;
@@ -774,8 +782,14 @@ pintrk('page');
     if (!card) return;
     card.querySelectorAll('.gallery-thumbs img').forEach(t => t.classList.remove('active'));
     thumb.classList.add('active');
-    const img = card.querySelector('.main-variant-img');
-    if (img && thumb.src) { img.style.opacity = '0'; setTimeout(() => { img.src = thumb.src; img.style.opacity = '1'; }, 180); }
+    const variants = card.dataset.variants ? JSON.parse(card.dataset.variants) : null;
+    const v = variants && thumb.dataset.key ? variants.find(x => x.key === thumb.dataset.key) : null;
+    if (v) {
+      selectVariant(card, variants, v, thumb.src);
+    } else {
+      const img = card.querySelector('.main-variant-img');
+      if (img && thumb.src) { img.style.opacity = '0'; setTimeout(() => { img.src = thumb.src; img.style.opacity = '1'; }, 180); }
+    }
   });
 
   // Make product photos clickable for lightbox
@@ -786,21 +800,22 @@ pintrk('page');
   });
 
   // Gallery photos per Etsy listing, in Etsy display order.
-  // Clicking a thumbnail swaps the card's main photo (see handler below).
+  // key = the variant (color) the photo shows, or null when the photo
+  // does not clearly show one color — clicking it then only swaps the photo.
   const GALLERIES = {
-    '1684587509': ['images/gallery/1684587509-01.jpg', 'images/gallery/1684587509-02.jpg', 'images/gallery/1684587509-03.jpg', 'images/gallery/1684587509-04.jpg', 'images/gallery/1684587509-05.jpg', 'images/gallery/1684587509-06.jpg', 'images/gallery/1684587509-07.jpg', 'images/gallery/1684587509-08.jpg', 'images/gallery/1684587509-09.jpg', 'images/gallery/1684587509-10.jpg', 'images/gallery/1684587509-11.jpg', 'images/gallery/1684587509-12.jpg', 'images/gallery/1684587509-13.jpg', 'images/gallery/1684587509-14.jpg', 'images/gallery/1684587509-15.jpg', 'images/gallery/1684587509-16.jpg', 'images/gallery/1684587509-17.jpg'],
-    '1670606608': ['images/gallery/1670606608-01.jpg', 'images/gallery/1670606608-02.jpg', 'images/gallery/1670606608-03.jpg', 'images/gallery/1670606608-04.jpg', 'images/gallery/1670606608-05.jpg', 'images/gallery/1670606608-06.jpg', 'images/gallery/1670606608-07.jpg', 'images/gallery/1670606608-08.jpg', 'images/gallery/1670606608-09.jpg', 'images/gallery/1670606608-10.jpg', 'images/gallery/1670606608-11.jpg', 'images/gallery/1670606608-12.jpg', 'images/gallery/1670606608-13.jpg', 'images/gallery/1670606608-14.jpg', 'images/gallery/1670606608-15.jpg', 'images/gallery/1670606608-16.jpg', 'images/gallery/1670606608-17.jpg', 'images/gallery/1670606608-18.jpg', 'images/gallery/1670606608-19.jpg'],
-    '1686662803': ['images/gallery/1686662803-01.jpg', 'images/gallery/1686662803-02.jpg', 'images/gallery/1686662803-03.jpg', 'images/gallery/1686662803-04.jpg', 'images/gallery/1686662803-05.jpg', 'images/gallery/1686662803-06.jpg', 'images/gallery/1686662803-07.jpg', 'images/gallery/1686662803-08.jpg', 'images/gallery/1686662803-09.jpg', 'images/gallery/1686662803-10.jpg', 'images/gallery/1686662803-11.jpg', 'images/gallery/1686662803-12.jpg', 'images/gallery/1686662803-13.jpg', 'images/gallery/1686662803-14.jpg', 'images/gallery/1686662803-15.jpg'],
-    '1686240215': ['images/gallery/1686240215-01.jpg', 'images/gallery/1686240215-02.jpg', 'images/gallery/1686240215-03.jpg', 'images/gallery/1686240215-04.jpg', 'images/gallery/1686240215-05.jpg', 'images/gallery/1686240215-06.jpg', 'images/gallery/1686240215-07.jpg', 'images/gallery/1686240215-08.jpg', 'images/gallery/1686240215-09.jpg', 'images/gallery/1686240215-10.jpg', 'images/gallery/1686240215-11.jpg', 'images/gallery/1686240215-12.jpg', 'images/gallery/1686240215-13.jpg', 'images/gallery/1686240215-14.jpg'],
-    '1686254619': ['images/gallery/1686254619-01.jpg', 'images/gallery/1686254619-02.jpg', 'images/gallery/1686254619-03.jpg', 'images/gallery/1686254619-04.jpg', 'images/gallery/1686254619-05.jpg', 'images/gallery/1686254619-06.jpg', 'images/gallery/1686254619-07.jpg', 'images/gallery/1686254619-08.jpg', 'images/gallery/1686254619-09.jpg', 'images/gallery/1686254619-10.jpg', 'images/gallery/1686254619-11.jpg', 'images/gallery/1686254619-12.jpg', 'images/gallery/1686254619-13.jpg', 'images/gallery/1686254619-14.jpg', 'images/gallery/1686254619-15.jpg', 'images/gallery/1686254619-16.jpg', 'images/gallery/1686254619-17.jpg', 'images/gallery/1686254619-18.jpg', 'images/gallery/1686254619-19.jpg', 'images/gallery/1686254619-20.jpg'],
-    '1698093931': ['images/gallery/1698093931-01.jpg', 'images/gallery/1698093931-02.jpg', 'images/gallery/1698093931-03.jpg', 'images/gallery/1698093931-04.jpg', 'images/gallery/1698093931-05.jpg', 'images/gallery/1698093931-06.jpg', 'images/gallery/1698093931-07.jpg', 'images/gallery/1698093931-08.jpg', 'images/gallery/1698093931-09.jpg', 'images/gallery/1698093931-10.jpg', 'images/gallery/1698093931-11.jpg', 'images/gallery/1698093931-12.jpg'],
-    '1683897960': ['images/gallery/1683897960-01.jpg', 'images/gallery/1683897960-02.jpg', 'images/gallery/1683897960-03.jpg', 'images/gallery/1683897960-04.jpg', 'images/gallery/1683897960-05.jpg', 'images/gallery/1683897960-06.jpg', 'images/gallery/1683897960-07.jpg', 'images/gallery/1683897960-08.jpg', 'images/gallery/1683897960-09.jpg', 'images/gallery/1683897960-10.jpg', 'images/gallery/1683897960-11.jpg', 'images/gallery/1683897960-12.jpg', 'images/gallery/1683897960-13.jpg', 'images/gallery/1683897960-14.jpg'],
-    '1705236463': ['images/gallery/1705236463-01.jpg', 'images/gallery/1705236463-02.jpg', 'images/gallery/1705236463-03.jpg', 'images/gallery/1705236463-04.jpg', 'images/gallery/1705236463-05.jpg', 'images/gallery/1705236463-06.jpg', 'images/gallery/1705236463-07.jpg', 'images/gallery/1705236463-08.jpg', 'images/gallery/1705236463-09.jpg', 'images/gallery/1705236463-10.jpg', 'images/gallery/1705236463-11.jpg', 'images/gallery/1705236463-12.jpg', 'images/gallery/1705236463-13.jpg'],
-    '1674695520': ['images/gallery/1674695520-01.jpg', 'images/gallery/1674695520-02.jpg', 'images/gallery/1674695520-03.jpg'],
-    '1674675166': ['images/gallery/1674675166-01.jpg', 'images/gallery/1674675166-02.jpg', 'images/gallery/1674675166-03.jpg'],
-    '1688840207': ['images/gallery/1688840207-01.jpg', 'images/gallery/1688840207-02.jpg', 'images/gallery/1688840207-03.jpg'],
-    '1688841827': ['images/gallery/1688841827-01.jpg', 'images/gallery/1688841827-02.jpg', 'images/gallery/1688841827-03.jpg'],
-    '1688838285': ['images/gallery/1688838285-01.jpg', 'images/gallery/1688838285-02.jpg', 'images/gallery/1688838285-03.jpg'],
+    '1684587509': [{src:'images/gallery/1684587509-01.jpg',key:'yellow'}, {src:'images/gallery/1684587509-02.jpg',key:'yellow'}, {src:'images/gallery/1684587509-03.jpg',key:'yellow'}, {src:'images/gallery/1684587509-04.jpg',key:'yellow'}, {src:'images/gallery/1684587509-05.jpg',key:null}, {src:'images/gallery/1684587509-06.jpg',key:'lightblue'}, {src:'images/gallery/1684587509-07.jpg',key:null}, {src:'images/gallery/1684587509-08.jpg',key:'darkblue'}, {src:'images/gallery/1684587509-09.jpg',key:null}, {src:'images/gallery/1684587509-10.jpg',key:'darkblue'}, {src:'images/gallery/1684587509-11.jpg',key:'darkblue'}, {src:'images/gallery/1684587509-12.jpg',key:null}, {src:'images/gallery/1684587509-13.jpg',key:'darkblue'}, {src:'images/gallery/1684587509-14.jpg',key:null}, {src:'images/gallery/1684587509-15.jpg',key:'darkblue'}, {src:'images/gallery/1684587509-16.jpg',key:'purple'}, {src:'images/gallery/1684587509-17.jpg',key:'purple'}],
+    '1670606608': [{src:'images/gallery/1670606608-01.jpg',key:'gold'}, {src:'images/gallery/1670606608-02.jpg',key:null}, {src:'images/gallery/1670606608-03.jpg',key:null}, {src:'images/gallery/1670606608-04.jpg',key:'gold'}, {src:'images/gallery/1670606608-05.jpg',key:'gold'}, {src:'images/gallery/1670606608-06.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-07.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-08.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-09.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-10.jpg',key:null}, {src:'images/gallery/1670606608-11.jpg',key:null}, {src:'images/gallery/1670606608-12.jpg',key:null}, {src:'images/gallery/1670606608-13.jpg',key:null}, {src:'images/gallery/1670606608-14.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-15.jpg',key:null}, {src:'images/gallery/1670606608-16.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-17.jpg',key:'darkblue'}, {src:'images/gallery/1670606608-18.jpg',key:null}, {src:'images/gallery/1670606608-19.jpg',key:'darkblue'}],
+    '1686662803': [{src:'images/gallery/1686662803-01.jpg',key:'gray'}, {src:'images/gallery/1686662803-02.jpg',key:null}, {src:'images/gallery/1686662803-03.jpg',key:null}, {src:'images/gallery/1686662803-04.jpg',key:'gray'}, {src:'images/gallery/1686662803-05.jpg',key:'blue'}, {src:'images/gallery/1686662803-06.jpg',key:'blue'}, {src:'images/gallery/1686662803-07.jpg',key:'blue'}, {src:'images/gallery/1686662803-08.jpg',key:'green'}, {src:'images/gallery/1686662803-09.jpg',key:'green'}, {src:'images/gallery/1686662803-10.jpg',key:'green'}, {src:'images/gallery/1686662803-11.jpg',key:'green'}, {src:'images/gallery/1686662803-12.jpg',key:null}, {src:'images/gallery/1686662803-13.jpg',key:null}, {src:'images/gallery/1686662803-14.jpg',key:'purple'}, {src:'images/gallery/1686662803-15.jpg',key:'purple'}],
+    '1686240215': [{src:'images/gallery/1686240215-01.jpg',key:'blue'}, {src:'images/gallery/1686240215-02.jpg',key:'blue'}, {src:'images/gallery/1686240215-03.jpg',key:'blue'}, {src:'images/gallery/1686240215-04.jpg',key:'blue'}, {src:'images/gallery/1686240215-05.jpg',key:'blue'}, {src:'images/gallery/1686240215-06.jpg',key:null}, {src:'images/gallery/1686240215-07.jpg',key:'winered'}, {src:'images/gallery/1686240215-08.jpg',key:null}, {src:'images/gallery/1686240215-09.jpg',key:null}, {src:'images/gallery/1686240215-10.jpg',key:'winered'}, {src:'images/gallery/1686240215-11.jpg',key:'charcoal'}, {src:'images/gallery/1686240215-12.jpg',key:'charcoal'}, {src:'images/gallery/1686240215-13.jpg',key:'charcoal'}, {src:'images/gallery/1686240215-14.jpg',key:'charcoal'}],
+    '1686254619': [{src:'images/gallery/1686254619-01.jpg',key:'red'}, {src:'images/gallery/1686254619-02.jpg',key:'red'}, {src:'images/gallery/1686254619-03.jpg',key:'red'}, {src:'images/gallery/1686254619-04.jpg',key:'red'}, {src:'images/gallery/1686254619-05.jpg',key:'red'}, {src:'images/gallery/1686254619-06.jpg',key:'lightbrown'}, {src:'images/gallery/1686254619-07.jpg',key:'lightbrown'}, {src:'images/gallery/1686254619-08.jpg',key:null}, {src:'images/gallery/1686254619-09.jpg',key:'lightbrown'}, {src:'images/gallery/1686254619-10.jpg',key:'lightbrown'}, {src:'images/gallery/1686254619-11.jpg',key:'green'}, {src:'images/gallery/1686254619-12.jpg',key:'green'}, {src:'images/gallery/1686254619-13.jpg',key:'green'}, {src:'images/gallery/1686254619-14.jpg',key:'green'}, {src:'images/gallery/1686254619-15.jpg',key:'green'}, {src:'images/gallery/1686254619-16.jpg',key:'red'}, {src:'images/gallery/1686254619-17.jpg',key:'pink'}, {src:'images/gallery/1686254619-18.jpg',key:'pink'}, {src:'images/gallery/1686254619-19.jpg',key:'pink'}, {src:'images/gallery/1686254619-20.jpg',key:'pink'}],
+    '1698093931': [{src:'images/gallery/1698093931-01.jpg',key:'pink'}, {src:'images/gallery/1698093931-02.jpg',key:'pink'}, {src:'images/gallery/1698093931-03.jpg',key:'pink'}, {src:'images/gallery/1698093931-04.jpg',key:'mustard'}, {src:'images/gallery/1698093931-05.jpg',key:'mustard'}, {src:'images/gallery/1698093931-06.jpg',key:null}, {src:'images/gallery/1698093931-07.jpg',key:null}, {src:'images/gallery/1698093931-08.jpg',key:'gray'}, {src:'images/gallery/1698093931-09.jpg',key:'gray'}, {src:'images/gallery/1698093931-10.jpg',key:'gray'}, {src:'images/gallery/1698093931-11.jpg',key:'green'}, {src:'images/gallery/1698093931-12.jpg',key:'lightgreen'}],
+    '1683897960': [{src:'images/gallery/1683897960-01.jpg',key:'mustard'}, {src:'images/gallery/1683897960-02.jpg',key:'mustard'}, {src:'images/gallery/1683897960-03.jpg',key:'mustard'}, {src:'images/gallery/1683897960-04.jpg',key:'sage'}, {src:'images/gallery/1683897960-05.jpg',key:'sage'}, {src:'images/gallery/1683897960-06.jpg',key:'sage'}, {src:'images/gallery/1683897960-07.jpg',key:'charcoal'}, {src:'images/gallery/1683897960-08.jpg',key:'charcoal'}, {src:'images/gallery/1683897960-09.jpg',key:'charcoal'}, {src:'images/gallery/1683897960-10.jpg',key:null}, {src:'images/gallery/1683897960-11.jpg',key:'rose'}, {src:'images/gallery/1683897960-12.jpg',key:'rose'}, {src:'images/gallery/1683897960-13.jpg',key:null}, {src:'images/gallery/1683897960-14.jpg',key:null}],
+    '1705236463': [{src:'images/gallery/1705236463-01.jpg',key:'green'}, {src:'images/gallery/1705236463-02.jpg',key:'green'}, {src:'images/gallery/1705236463-03.jpg',key:'green'}, {src:'images/gallery/1705236463-04.jpg',key:null}, {src:'images/gallery/1705236463-05.jpg',key:'graypink2'}, {src:'images/gallery/1705236463-06.jpg',key:'graypink2'}, {src:'images/gallery/1705236463-07.jpg',key:'graypink2'}, {src:'images/gallery/1705236463-08.jpg',key:'blue'}, {src:'images/gallery/1705236463-09.jpg',key:'blue'}, {src:'images/gallery/1705236463-10.jpg',key:'blue'}, {src:'images/gallery/1705236463-11.jpg',key:'blue'}, {src:'images/gallery/1705236463-12.jpg',key:'graypink2'}, {src:'images/gallery/1705236463-13.jpg',key:'graypink2'}],
+    '1674695520': [{src:'images/gallery/1674695520-01.jpg',key:'p1'}, {src:'images/gallery/1674695520-02.jpg',key:'p2'}, {src:'images/gallery/1674695520-03.jpg',key:'p3'}],
+    '1674675166': [{src:'images/gallery/1674675166-01.jpg',key:'p1'}, {src:'images/gallery/1674675166-02.jpg',key:'p2'}, {src:'images/gallery/1674675166-03.jpg',key:'p3'}],
+    '1688840207': [{src:'images/gallery/1688840207-01.jpg',key:'p1'}, {src:'images/gallery/1688840207-02.jpg',key:'p2'}, {src:'images/gallery/1688840207-03.jpg',key:'p3'}],
+    '1688841827': [{src:'images/gallery/1688841827-01.jpg',key:'p1'}, {src:'images/gallery/1688841827-02.jpg',key:'p2'}, {src:'images/gallery/1688841827-03.jpg',key:'p3'}],
+    '1688838285': [{src:'images/gallery/1688838285-01.jpg',key:'p1'}, {src:'images/gallery/1688838285-02.jpg',key:'p2'}, {src:'images/gallery/1688838285-03.jpg',key:'p3'}],
   };
 
   // TOWEL TYPE 1 — Herringbone Stripe, $42.16
