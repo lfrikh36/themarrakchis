@@ -325,6 +325,16 @@ pintrk('page');
   .policy-section .about-body { text-align: left; }
   .policy-section .about-body p { margin-bottom: 14px; }
   .policy-section .about-body strong { color: var(--brown); font-weight: 600; }
+
+  /* FOLLOW US */
+  .social-section { padding: 72px 40px; max-width: 900px; margin: 0 auto; text-align: center; }
+  .social-section h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); color: var(--brown); font-weight: 500; margin-bottom: 8px; }
+  .social-section h2 em { color: var(--clay); font-style: italic; }
+  .social-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+  .social-card { background: var(--white); border: 1px solid var(--sand-dark); padding: 36px 28px; }
+  .social-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--clay); margin-bottom: 6px; }
+  .social-handle { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--brown); margin-bottom: 10px; }
+  .social-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 24px; }
   .faq-item {
     text-align: left; background: var(--white);
     border: 1px solid rgba(196,112,58,0.15); border-radius: 2px;
@@ -360,6 +370,8 @@ pintrk('page');
     .uses-section { padding: 56px 24px; }
     .about-section { padding: 56px 24px; }
     .cta-banner { padding: 48px 24px; }
+    .social-section { padding: 56px 24px; }
+    .social-cards { grid-template-columns: 1fr; }
     footer { padding: 36px 24px 28px; }
   }
   @media (max-width: 560px) {
@@ -433,7 +445,6 @@ pintrk('page');
   <p class="hero-sub">Each piece is hand-loomed by skilled artisans using 100% premium cotton, lightweight, absorbent, and beautiful enough to take anywhere.</p>
   <div class="hero-btns">
     <a href="#collection" class="btn-primary">Shop the Collection</a>
-    <a href="https://themarrakchis.etsy.com" target="_blank" class="btn-outline">Visit Our Etsy Shop</a>
   </div>
   <div class="hero-stars">
     <span class="stars">★★★★★</span>
@@ -629,6 +640,27 @@ pintrk('page');
     <summary>What's your return policy?</summary>
     <p>30-day returns on unused items in original condition. If anything arrives damaged or wrong, we'll replace it or refund you — just send us a photo at hello@themarrakchis.com.</p>
   </details>
+</section>
+
+<!-- FOLLOW US -->
+<section class="social-section" id="follow">
+  <p class="section-eyebrow">Follow Along</p>
+  <h2>Find us on <em>social</em></h2>
+  <div class="about-divider"></div>
+  <div class="social-cards">
+    <div class="social-card">
+      <p class="social-label">Instagram</p>
+      <p class="social-handle">@the_marrakchis</p>
+      <p class="social-desc">New colors, styling ideas, and behind-the-scenes from the looms in Marrakech.</p>
+      <a href="https://www.instagram.com/the_marrakchis/" target="_blank" class="btn-primary">Follow on Instagram &rarr;</a>
+    </div>
+    <div class="social-card">
+      <p class="social-label">Pinterest</p>
+      <p class="social-handle">themarrakchis</p>
+      <p class="social-desc">Gift guides, styling boards, and every towel in the collection, all in one place.</p>
+      <a href="https://www.pinterest.com/themarrakchis/" target="_blank" class="btn-primary">Follow on Pinterest &rarr;</a>
+    </div>
+  </div>
 </section>
 
 <!-- FOOTER -->
