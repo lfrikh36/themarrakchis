@@ -1061,6 +1061,22 @@ pintrk('page');
     ]
   });
 
+  // DEEP LINK FROM ADS — ?towel=multicolor (etc.) scrolls straight to that section.
+  // Pinterest strips #anchors from ad links, so ads use the query param instead.
+  (function () {
+    var targets = { simple: 'tier-3912', geometric: 'tier-4056', herringbone: 'tier-4216', multicolor: 'tier-4469' };
+    var id = targets[new URLSearchParams(window.location.search).get('towel')];
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var jump = function () {
+      var y = el.getBoundingClientRect().top + window.pageYOffset - 64; // 64px sticky nav
+      window.scrollTo({ top: y, behavior: 'instant' });
+    };
+    jump();
+    window.addEventListener('load', jump);
+  })();
+
 </script>
 
 
